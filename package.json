@@ -1,6 +1,6 @@
 {
   "name": "hometrack",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Track prepaid power, water, and household budget — with automatic M-Pesa/bank SMS capture.",
   "scripts": {
