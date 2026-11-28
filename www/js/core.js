@@ -69,7 +69,7 @@ window.HT = (function () {
   function defaultState() {
     return {
       version: 1,
-      settings: { currency: 'MT', notify: false, linkUtilities: true, theme: 'system', lang: 'en', reminders: { power: { on: false, time: '20:00' }, budget: { on: false, time: '21:00' } }, gen: { aspect: '2:3', model: '', steps: 20, batch: 2 }, sms: { enabled: true, lastScan: 0, importedSig: [], senders: [], pending: [] }, studio: { showHidden: false, host: '' } },
+      settings: { currency: 'MT', notify: false, linkUtilities: true, theme: 'system', lang: 'en', reminders: { power: { on: false, time: '20:00' }, budget: { on: false, time: '21:00' } }, sms: { enabled: true, lastScan: 0, importedSig: [], senders: [], pending: [] } },
       power: {
         readings: [],
         recharges: [],

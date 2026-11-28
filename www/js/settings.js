@@ -11,18 +11,6 @@
 
     html += accountCard();
 
-    // Admin · Studio (only for the admin account)
-    if (HT.studio && HT.studio.isAdmin()) {
-      const st = HT.studio.ST();
-      html += `<div class="card"><div class="card-head"><h2>Admin · Studio</h2><span class="badge">admin</span></div>
-        <form class="form" data-set="studio">
-          <label class="check"><input type="checkbox" name="showHidden" ${st.showHidden ? 'checked' : ''}><span>Show hidden features (adds the <b>Studio</b> tab)</span></label>
-          <label class="field"><span>PC address (LAN or Tailscale IP)</span><input name="host" value="${HT.escapeHtml(st.host || '')}" placeholder="e.g. 192.168.1.10 or 100.x.x.x"></label>
-        </form>
-        <div class="btn-col" style="margin-top:10px"><button class="btn" data-set="testBridge">Test bridge connection</button></div>
-        <p class="hint" style="margin-top:8px">Run the bridge server on your PC (the app's <code>bridge/</code> folder) for Gallery, Chat and PixelAnvil. PixelAnvil also needs ComfyUI running on the PC.</p></div>`;
-    }
-
     // App settings
     html += `<div class="card"><div class="card-head"><h2>App settings</h2></div><form class="form" data-set="settings">
         <label class="field"><span>Language</span><select name="lang">
@@ -144,7 +132,6 @@
       else if (act === 'addSender') addSender();
       else if (act === 'delSender') { HT.state.settings.sms.senders = (HT.state.settings.sms.senders || []).filter(x => x !== b.dataset.v); HT.save(); HT.refresh(); }
       else if (act === 'clearSms') clearSms();
-      else if (act === 'testBridge') testBridge();
       else if (act === 'ahTest') HT.notify.test();
       else if (act === 'ahFix') HT.notify.fix(b.dataset.w).then(() => setTimeout(() => HT.refresh(), 800));
       else if (act === 'reviewSms') reviewModal();
@@ -160,8 +147,6 @@
     el.addEventListener('change', (e) => {
       if (e.target.id === 'htImport') { importAll(e.target); return; }
       if (e.target.dataset && e.target.dataset.set === 'modImport') { importModule(e.target.dataset.m, e.target); return; }
-      const studioForm = e.target.closest('form[data-set="studio"]');
-      if (studioForm) { const st = HT.studio.ST(); st.showHidden = studioForm.showHidden.checked; st.host = studioForm.host.value.trim(); HT.save(); if (HT.updateNav) HT.updateNav(); HT.refresh(); return; }
       const remForm = e.target.closest('form[data-set="reminders"]');
       if (remForm) {
         HT.state.settings.reminders = { power: { on: remForm.powerOn.checked, time: remForm.powerTime.value || '20:00' }, budget: { on: remForm.budgetOn.checked, time: remForm.budgetTime.value || '21:00' } };
@@ -213,12 +198,6 @@
         HT.toast(`${chosen.length} sender${chosen.length === 1 ? '' : 's'} approved`);
       });
     });
-  }
-  async function testBridge() {
-    const b = HT.studio && HT.studio.bridge(); if (!b) { HT.toast('Enter your PC address first'); return; }
-    HT.toast('Testing…');
-    try { const r = await fetch(b + '/health'); const d = await r.json(); HT.toast(d && d.ok ? 'Bridge OK ✓' : 'Unexpected response'); }
-    catch (e) { HT.toast('Could not reach bridge — is it running?'); }
   }
   function reviewBody() {
     const items = HT.sms.pending();

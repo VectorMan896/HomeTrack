@@ -8,7 +8,7 @@
 (function (HT) {
   const DICT = {
     // nav / titles
-    'Home': 'Início', 'Power': 'Energia', 'Water': 'Água', 'Budget': 'Orçamento', 'Settings': 'Definições', 'Studio': 'Estúdio', 'Overview': 'Resumo',
+    'Home': 'Início', 'Power': 'Energia', 'Water': 'Água', 'Budget': 'Orçamento', 'Settings': 'Definições', 'Overview': 'Resumo',
     'Prepaid electricity': 'Electricidade pré-paga', 'Metered water': 'Água por contador', 'Money & budgets': 'Dinheiro e orçamentos',
     // greetings / status
     'Good morning': 'Bom dia', 'Good afternoon': 'Boa tarde', 'Good evening': 'Boa noite', 'Everything looks healthy.': 'Está tudo bem.',
@@ -31,11 +31,10 @@
     'Categories': 'Categorias', 'Budget settings': 'Definições de orçamento', 'App settings': 'Definições da aplicação',
     'Backup & data': 'Cópia de segurança e dados', 'Full backup': 'Cópia completa', 'Per-module data': 'Dados por módulo',
     'Account & sync': 'Conta e sincronização', 'Automatic SMS capture': 'Captura automática de SMS', 'SMS capture': 'Captura de SMS',
-    'ComfyUI gallery': 'Galeria ComfyUI', 'Chat': 'Conversa', 'Review SMS transactions': 'Rever transacções de SMS',
+    'Review SMS transactions': 'Rever transacções de SMS',
     'Add transaction': 'Adicionar transacção', 'Add appliance': 'Adicionar electrodoméstico', 'Edit appliance': 'Editar electrodoméstico',
     'Add category': 'Adicionar categoria', 'Edit transaction': 'Editar transacção', 'Edit category': 'Editar categoria', 'Log power': 'Registar energia', 'Log water': 'Registar água',
     'Account': 'Conta', 'Detect senders': 'Detectar remetentes', 'Spent in budgets': 'Gasto em orçamentos', 'Budgeted': 'Orçamentado',
-    'Admin · Studio': 'Admin · Estúdio',
     'This month': 'Este mês', 'Monthly cost': 'Custo mensal', 'Power stats': 'Estatísticas de energia', 'Used so far': 'Usado até agora',
     'Projected month': 'Mês projectado', 'Avg / month': 'Média / mês', 'Projected / year': 'Projecção / ano', 'Avg recharge': 'Recarga média',
     'Recharge every': 'Recarga a cada', 'Peak day': 'Dia de pico', 'Price change': 'Variação de preço', 'last 6 months': 'últimos 6 meses',
@@ -48,9 +47,9 @@
     'Save payment': 'Guardar pagamento', 'Save settings': 'Guardar definições', 'Sign in': 'Entrar', 'Sign out': 'Sair', 'Create account': 'Criar conta',
     'Scan messages now': 'Verificar mensagens agora', 'Scan approved senders now': 'Verificar remetentes aprovados',
     'Scan for new transactions': 'Procurar novas transacções', 'Detect senders from my inbox': 'Detectar remetentes da caixa de entrada',
-    'Remove SMS-imported entries': 'Remover entradas importadas por SMS', 'Test bridge connection': 'Testar ligação à ponte',
+    'Remove SMS-imported entries': 'Remover entradas importadas por SMS',
     'Sync now': 'Sincronizar agora', 'Review': 'Rever', 'Approve all': 'Aprovar tudo', 'Dismiss all': 'Ignorar tudo',
-    'Open PixelAnvil': 'Abrir PixelAnvil', 'Load more': 'Carregar mais', 'Refresh': 'Actualizar', 'Dismiss': 'Ignorar', 'Add sender': 'Adicionar remetente',
+    'Load more': 'Carregar mais', 'Refresh': 'Actualizar', 'Dismiss': 'Ignorar', 'Add sender': 'Adicionar remetente',
     'Forget SMS history (re-review all)': 'Esquecer histórico de SMS (rever tudo)',
     'Export everything (JSON)': 'Exportar tudo (JSON)', 'Import everything (JSON)': 'Importar tudo (JSON)', 'Reset ALL data': 'Repor TODOS os dados',
     // form labels / options
@@ -58,18 +57,16 @@
     'Currency label': 'Moeda', 'Amount': 'Montante', 'Category': 'Categoria', 'Note': 'Nota', 'Date & time': 'Data e hora',
     'Quantity': 'Quantidade', 'Name': 'Nome', 'Icon': 'Ícone', 'Colour': 'Cor', 'Days per week': 'Dias por semana', 'Reference': 'Referência',
     'Remaining kWh on meter': 'kWh restantes no contador', 'Meter reading (m³)': 'Leitura do contador (m³)', 'Bill payment': 'Pagamento de conta',
-    'Amount paid': 'Montante pago', 'Approved senders': 'Remetentes aprovados', 'Show hidden features': 'Mostrar funcionalidades ocultas',
+    'Amount paid': 'Montante pago', 'Approved senders': 'Remetentes aprovados',
     'Meter reading': 'Leitura do contador', 'Recharge': 'Recarga', 'Expense': 'Despesa', 'Income ': 'Rendimento ', 'Payment': 'Pagamento',
     'Monthly budget': 'Orçamento mensal', 'Energy received (kWh)': 'Energia recebida (kWh)', 'Assumed kWh/day': 'kWh/dia assumido',
-    'PC address (LAN or Tailscale IP)': 'Endereço do PC (IP LAN ou Tailscale)', 'Quick pick': 'Escolha rápida',
+    'Quick pick': 'Escolha rápida',
     'Cycle resets on day': 'Ciclo reinicia no dia', 'Billing day': 'Dia de facturação',
-    // sub-tabs
-    '🖼 Gallery': '🖼 Galeria', '💬 Chat': '💬 Conversa',
     // toasts
     'Reading saved': 'Leitura guardada', 'Recharge saved': 'Recarga guardada', 'Expense saved': 'Despesa guardada', 'Income saved': 'Rendimento guardado',
     'Payment saved': 'Pagamento guardado', 'Appliance saved': 'Electrodoméstico guardado', 'Category saved': 'Categoria guardada', 'Deleted': 'Eliminado',
     'Settings saved': 'Definições guardadas', 'All data reset': 'Todos os dados repostos', 'Data imported': 'Dados importados', 'Synced': 'Sincronizado',
-    'Signed out': 'Sessão terminada', 'Exported': 'Exportado', 'Bridge OK ✓': 'Ponte OK ✓',
+    'Signed out': 'Sessão terminada', 'Exported': 'Exportado',
     // misc
     'no budget': 'sem orçamento', 'not set': 'não definido', 'never': 'nunca', 'income': 'rendimento', 'expense': 'despesa',
     'off': 'desligado', 'on': 'ligado'

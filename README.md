@@ -104,9 +104,7 @@ www/                     the app (also the Capacitor webDir)
   js/sync.js js/config.js   Supabase login + cloud sync
   js/notify.js           Android local notifications (alerts + reminders)
   js/i18n.js             English / Português
-  js/studio.js           hidden admin tab (Gallery · Chat · PixelAnvil) via bridge/
   js/app.js              navigation + boot
-bridge/                  optional PC server for the Studio tab (see bridge/README.md)
 capacitor.config.json    app id / name / webDir
 android/                 native project (committed)
   .../SmsReaderPlugin.java   custom plugin: inbox read + live SMS events

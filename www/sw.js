@@ -2,7 +2,7 @@
 const CACHE = 'hometrack-v1';
 const ASSETS = ['./', './index.html', './styles.css', './manifest.json', './icon-512.png',
   './js/core.js', './js/power.js', './js/water.js', './js/budget.js', './js/overview.js',
-  './js/settings.js', './js/sms.js', './js/config.js', './js/sync.js', './js/studio.js', './js/notify.js', './js/i18n.js', './js/app.js'];
+  './js/settings.js', './js/sms.js', './js/config.js', './js/sync.js', './js/notify.js', './js/i18n.js', './js/app.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

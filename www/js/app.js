@@ -2,7 +2,7 @@
    HomeTrack — boot: navigation, header, alerts, refresh
    ============================================================ */
 (function (HT) {
-  const NAV = ['overview', 'power', 'water', 'budget', 'studio', 'settings'];
+  const NAV = ['overview', 'power', 'water', 'budget', 'settings'];
   let active = 'overview';
   const sectionEl = (n) => HT.$(`.module[data-module="${n}"]`);
   const renderModule = (n) => HT.modules[n].render(sectionEl(n));
@@ -29,17 +29,10 @@
     renderAlerts();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  function refresh() { updateNav(); renderModule(active); renderAlerts(); if (HT.notify) HT.notify.sync(); }
+  function refresh() { renderModule(active); renderAlerts(); if (HT.notify) HT.notify.sync(); }
   function reconcileAll() { NAV.forEach(n => { const m = HT.modules[n]; if (m.reconcile) m.reconcile(); }); }
 
-  // Studio has no bottom-nav tab — it's reached from a tile on the Home screen.
-  // If it's turned off while open, fall back to Home.
-  function updateNav() {
-    const show = HT.studio && HT.studio.visible && HT.studio.visible();
-    if (!show && active === 'studio') go('overview');
-  }
-
-  HT.go = go; HT.refresh = refresh; HT.reconcileAll = reconcileAll; HT.updateNav = updateNav;
+  HT.go = go; HT.refresh = refresh; HT.reconcileAll = reconcileAll;
   // Coming back to the app: redraw (fresh predictions, updated alert checklist) and re-arm alerts.
   HT.onResume(refresh);
 
@@ -55,7 +48,6 @@
   // reconcile utility→budget links, then render
   if (HT.state.settings.linkUtilities !== false) { reconcileAll(); HT.save(); }
   go('overview');
-  updateNav();
 
   // Automatic SMS capture (Android app only; no-op in a browser)
   if (HT.sms) HT.sms.init();

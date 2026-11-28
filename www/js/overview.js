@@ -19,12 +19,7 @@
     const pend = (HT.sms && HT.sms.pending && HT.sms.pending()) || [];
     if (pend.length) html += `<div class="review-bar" data-ov="review" style="cursor:pointer"><span>📩 <b>${pend.length}</b> transaction${pend.length === 1 ? '' : 's'} to review</span><button class="btn btn-sm btn-primary" data-ov="review">Review</button></div>`;
     html += tilePower() + tileWater() + tileBudget();
-    if (HT.studio && HT.studio.visible && HT.studio.visible()) html += studioTile();
     el.innerHTML = html;
-  }
-
-  function studioTile() {
-    return `<div class="ov-tile" data-ov="go" data-mod="studio"><div class="ov-ic" style="background:color-mix(in srgb,#a78bfa 20%, transparent)">✨</div><div class="ov-main"><div class="ov-title">Studio</div><div class="ov-line">Gallery · Chat · PixelAnvil</div></div><div class="ov-chev">›</div></div>`;
   }
 
   function tilePower() {
