@@ -19,5 +19,8 @@ android/app/src/main/assets/capacitor.plugins.json
 # Editor / Claude Code local config
 .claude/
 
+# Local build helper (machine-specific JDK path)
+build-apk.bat
+
 # Bridge thumbnail cache (regenerated automatically)
 bridge/.thumbcache/
