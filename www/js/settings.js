@@ -202,20 +202,26 @@
   function reviewBody() {
     const items = HT.sms.pending();
     const cats = HT.state.budget.categories;
-    const rows = items.length ? items.map(it => {
-      const sign = it.type === 'income' ? '+' : '−';
+    if (!items.length) return '<p class="hint" style="text-align:center;padding:24px 0">Nothing to review right now.</p>';
+    const head = `<div class="rev-head"><span class="rev-count">${items.length} to review</span><div class="btns"><button class="btn btn-sm btn-good" data-rev="approveAll">Approve all</button><button class="btn btn-sm btn-danger" data-rev="dismissAll">Dismiss all</button></div></div>`;
+    const rows = items.map(it => {
+      const inc = it.type === 'income', sign = inc ? '+' : '−';
       const defId = it.categoryId || HT.sms.defaultCategoryId(it);
-      const catSel = `<select class="rev-cat" data-sig="${it.sig}" style="margin-top:6px;max-width:100%">${cats.filter(c => c.type === it.type).map(c => `<option value="${c.id}" ${c.id === defId ? 'selected' : ''}>${HT.escapeHtml((c.icon || '') + ' ' + c.name)}</option>`).join('')}</select>`;
-      return `<div class="li" style="cursor:default;align-items:flex-start;gap:10px">
-        <div class="li-main"><div class="li-name" style="color:${it.type === 'income' ? 'var(--good)' : 'var(--text)'}">${sign}${HT.money(it.amount)} ${HT.cur()}</div>
-          <div class="li-sub">${HT.escapeHtml(it.address || '')} · ${HT.fmtDateTime(it.t)}</div>
-          <div class="li-sub" style="margin-top:3px;color:var(--text-faint)">${HT.escapeHtml(it.body || '')}</div>${catSel}</div>
-        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
-          <button class="btn btn-sm btn-primary" data-rev="approve" data-sig="${it.sig}">✓ Add</button>
-          <button class="btn btn-sm" data-rev="dismiss" data-sig="${it.sig}">Dismiss</button></div></div>`;
-    }).join('') : '<p class="hint">Nothing to review right now.</p>';
-    const head = items.length ? `<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-sm btn-primary" data-rev="approveAll" style="flex:1">Approve all (${items.length})</button><button class="btn btn-sm btn-danger" data-rev="dismissAll" style="flex:1">Dismiss all</button></div>` : '';
-    return head + `<div class="row-list">${rows}</div>`;
+      const opts = cats.filter(c => c.type === it.type).map(c => `<option value="${c.id}" ${c.id === defId ? 'selected' : ''}>${HT.escapeHtml((c.icon || '') + ' ' + c.name)}</option>`).join('');
+      return `<div class="rev-card">
+        <div class="rev-top">
+          <div class="rev-ic ${inc ? 'in' : 'out'}"><span class="i" data-ic="${inc ? 'arrowDown' : 'arrowUp'}"></span></div>
+          <div class="rev-amt ${inc ? 'in' : ''}">${sign}${HT.money(it.amount)} <small>${HT.cur()}</small></div>
+          <div class="rev-meta">${HT.escapeHtml(it.address || '')}<br>${HT.fmtDateTime(it.t)}</div>
+        </div>
+        <div class="rev-body" title="Tap to expand">${HT.escapeHtml(it.body || '')}</div>
+        <div class="rev-foot">
+          <select class="rev-cat" data-sig="${it.sig}">${opts}</select>
+          <div class="rev-actions"><button class="btn btn-sm" data-rev="dismiss" data-sig="${it.sig}">Dismiss</button><button class="btn btn-sm btn-good" data-rev="approve" data-sig="${it.sig}">Add</button></div>
+        </div>
+      </div>`;
+    }).join('');
+    return head + `<div class="rev-list">${rows}</div>`;
   }
   function reviewModal() {
     // Listener attached ONCE; approve/dismiss just repaints the inner list (no listener stacking).
@@ -229,6 +235,7 @@
         const it = HT.sms.pending().find(x => x.sig === s.dataset.sig); if (it) { it.categoryId = s.value; HT.save(); }
       });
       rev.addEventListener('click', (e) => {
+        const bodyEl = e.target.closest('.rev-body'); if (bodyEl) { bodyEl.classList.toggle('open'); return; }
         const b = e.target.closest('[data-rev]'); if (!b) return;
         const a = b.dataset.rev;
         if (a === 'approveAll') { HT.sms.approveAll(); HT.closeModal(); return; }

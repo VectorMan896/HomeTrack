@@ -49,5 +49,21 @@
   });
   function start() { paint(document.body); obs.observe(document.body, { childList: true, subtree: true }); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  window.HTIcons = { paint, svg: (n) => ICONS[n] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>' : '' };
+  // Map a category / merchant name to an icon key, so transaction feeds show
+  // clean icons instead of emojis.
+  function catIcon(name) {
+    const s = (name || '').toLowerCase();
+    if (/grocer|supermerc|market|shoprite|spar|food|dining|restaur|lunch|caf/.test(s)) return 'cart';
+    if (/transp|fuel|gasol|combust|uber|taxi|\bbus\b|\bcar\b/.test(s)) return 'fuel';
+    if (/salary|wage|income|bonus|\bpay/.test(s)) return 'banknote';
+    if (/rent|house|household|\bhome\b/.test(s)) return 'home';
+    if (/electric|power|credelec|energia|\blight/.test(s)) return 'zap';
+    if (/water|fipag|\bagua|água/.test(s)) return 'droplet';
+    if (/airtime|internet|\bdata\b|bundle|phone|mobile|vodacom|tmcel|movitel/.test(s)) return 'dollar';
+    if (/health|pharma|farmac|medic|hospital|clinic/.test(s)) return 'plus';
+    if (/m-?pesa|mpesa|transfer|\bbank|mbim|millennium|\bbci\b|emola/.test(s)) return 'banknote';
+    return 'dollar';
+  }
+  if (window.HT) window.HT.catIcon = catIcon;
+  window.HTIcons = { paint, cat: catIcon, svg: (n) => ICONS[n] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>' : '' };
 })();

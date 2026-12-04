@@ -1,51 +1,68 @@
 /* ============================================================
-   HomeTrack — Overview (at-a-glance dashboard of all modules)
+   HomeTrack — Overview (Home): balance hero, status chips,
+   recent activity across modules.
    ============================================================ */
 (function (HT) {
-  const { num, money, cur } = HT;
+  const { num, money, cur, escapeHtml, t, relTime } = HT;
 
   function collectAlerts() {
     return ['power', 'water', 'budget'].map(m => HT.modules[m] && HT.modules[m].alert && HT.modules[m].alert()).filter(Boolean);
   }
 
   function render(el) {
-    const alerts = collectAlerts();
-    const worst = alerts.some(a => a.level === 'bad') ? 'bad' : alerts.some(a => a.level === 'warn') ? 'warn' : 'good';
-    const hour = new Date().getHours();
-    const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    const statusTxt = !alerts.length ? 'Everything looks healthy.' : `${alerts.length} thing${alerts.length > 1 ? 's' : ''} need${alerts.length > 1 ? '' : 's'} attention.`;
-    let html = `<div class="hero"><div class="hero-label">${greet}</div><div class="hero-sub" style="font-size:23px;font-weight:750;margin:7px 0;color:var(--text);letter-spacing:-.5px">${statusTxt}</div><div class="hero-empty">${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>${alerts.length ? `<span class="ring ${worst}">${worst === 'bad' ? 'Action needed' : 'Heads up'}</span>` : '<span class="ring good">All good</span>'}</div>`;
-    // Transactions captured from SMS waiting for approval — reviewable right here, no trip to Settings.
+    const B = HT.state.budget;
+    const ps = HT.power.situation(), ws = HT.water.situation();
+    const hasAny = B.transactions.length > 0 || B.settings.startingBalance > 0 || ps.hasData || ws.hasData;
+    const bal = HT.budget.balance(), inc = HT.budget.incomeThisCycle(), sp = HT.budget.spentThisCycle();
+
+    let html = `<div class="hero">
+      <div class="hero-label">Balance</div>
+      <div class="hero-big" style="margin-top:2px">${money(bal, 0)} <small>${cur()}</small></div>
+      <div class="hero-sub">${hasAny ? `+${money(inc, 0)} in · ${money(sp, 0)} out this cycle` : 'Set your balance in Budget to get started'}</div>
+      <div class="hero-actions">
+        <button class="pill primary" data-ov="qa" data-mod="budget"><span class="i" data-ic="plus"></span> Expense</button>
+        <button class="pill" data-ov="qa" data-mod="power"><span class="i" data-ic="zap"></span> Log power</button>
+      </div></div>`;
+
+    html += chipsRow(ps, ws);
+
     const pend = (HT.sms && HT.sms.pending && HT.sms.pending()) || [];
-    if (pend.length) html += `<div class="review-bar" data-ov="review" style="cursor:pointer"><span style="display:flex;align-items:center;gap:9px"><span class="i" data-ic="inbox"></span><span><b>${pend.length}</b> transaction${pend.length === 1 ? '' : 's'} to review</span></span><button class="btn btn-sm btn-primary" data-ov="review">Review</button></div>`;
-    html += tilePower() + tileWater() + tileBudget();
+    if (pend.length) html += `<div class="review-bar" data-ov="review"><span style="display:flex;align-items:center;gap:9px"><span class="i" data-ic="inbox"></span><span><b>${pend.length}</b> transaction${pend.length === 1 ? '' : 's'} to review</span></span><button class="btn btn-sm btn-primary" data-ov="review">Review</button></div>`;
+
+    html += activityCard();
     el.innerHTML = html;
   }
 
-  function tilePower() {
-    const s = HT.power.situation();
-    let big = 'Set up', line = 'Log a meter reading';
-    if (s.hasData) { big = (s.daysRemaining === Infinity ? '—' : num(s.daysRemaining, 1)) + ' d'; const mp = HT.power.monthProjection(); line = `≈ ${num(s.estimated, 0)} kWh left · ~${money(mp.projCost, 0)} ${cur()} this month`; }
-    return tile('power', 'zap', '#ffb53d', 'Power', line, big);
+  function chip(mod, ic, val, unit) {
+    return `<button class="schip" data-ov="go" data-mod="${mod}"><span class="sc-ic ${mod}"><span class="i" data-ic="${ic}"></span></span><b>${val}</b>${unit ? `<span>${unit}</span>` : ''}</button>`;
   }
-  function tileWater() {
-    const s = HT.water.situation();
-    let big = 'Set up', line = 'Log a meter reading';
-    if (s.hasData) { if (s.projBill != null) { big = money(s.projBill, 0); line = `${num(s.usage, 1)} m³ · bill est.`; } else { big = num(s.usage, 1) + ' m³'; line = 'used this cycle'; } }
-    return tile('water', 'droplet', '#49b7ff', 'Water', line, big);
-  }
-  function tileBudget() {
-    const p = HT.budget.projection(), r = HT.budget.runway();
-    const hasData = HT.state.budget.transactions.length > 0 || HT.state.budget.settings.startingBalance > 0;
-    let big = 'Set up', line = 'Set your balance';
-    if (hasData) { if (p.budget > 0) { big = money(p.budgetedSpent, 0); line = `of ${money(p.budget, 0)} ${cur()} budget`; } else { big = money(r.bal, 0); line = (r.rate > 0 && r.bal > 0) ? `~${num(r.days, 1)} days runway` : 'balance'; } }
-    return tile('budget', 'wallet', '#36d08a', 'Budget', line, big);
-  }
-  function tile(mod, icName, color, title, line, big) {
-    return `<div class="ov-tile" data-ov="go" data-mod="${mod}"><div class="ov-ic" style="background:${color}"><span class="i" data-ic="${icName}"></span></div><div class="ov-main"><div class="ov-title">${title}</div><div class="ov-line">${line}</div></div><div class="ov-right"><div class="ov-big">${big}</div></div><div class="ov-chev"><span class="i" data-ic="chevron"></span></div></div>`;
+  function chipsRow(ps, ws) {
+    const chips = [];
+    if (ps.hasData) chips.push(chip('power', 'zap', (ps.daysRemaining === Infinity ? '—' : num(ps.daysRemaining, 1)) + 'd', 'power'));
+    if (ws.hasData) chips.push(chip('water', 'droplet', ws.projBill != null ? money(ws.projBill, 0) : num(ws.usage, 1) + ' m³', ws.projBill != null ? 'water' : ''));
+    const p = HT.budget.projection();
+    if (p.budget > 0) chips.push(chip('budget', 'pie', Math.round(p.budgetedSpent / p.budget * 100) + '%', 'budget'));
+    if (!chips.length) chips.push(chip('power', 'zap', 'Power', ''), chip('water', 'droplet', 'Water', ''), chip('budget', 'wallet', 'Budget', ''));
+    return `<div class="schips">${chips.join('')}</div>`;
   }
 
-  // Shared "what to add?" chooser, reused by the header + on Overview and Settings.
+  function activityCard() {
+    const B = HT.state.budget;
+    const items = [...B.transactions].sort((a, b) => t(b.t) - t(a.t)).slice(0, 6);
+    if (!items.length) return `<div class="card"><div class="card-head"><h2>Recent activity</h2></div><div style="padding:18px 0;color:var(--text-faint);text-align:center;font-size:13px">Log spending or capture a bank SMS to see activity here.</div></div>`;
+    const catById = id => B.categories.find(c => c.id === id);
+    const rows = items.map(x => {
+      const c = catById(x.categoryId), inc = x.type === 'income';
+      const col = c ? c.color : '#8b93a3';
+      const ic = HT.catIcon ? HT.catIcon((c && c.name) || x.note || '') : 'dollar';
+      return `<div class="hist-item"><div class="hist-icon" style="background:${col};color:#fff"><span class="i" data-ic="${ic}"></span></div>
+        <div class="hist-main"><div class="hist-title">${c ? escapeHtml(c.name) : 'Uncategorised'}${x.note ? ' · ' + escapeHtml(x.note) : ''}</div><div class="hist-sub">${relTime(x.t)}</div></div>
+        <div class="hist-amt ${inc ? 'pos' : 'neg'}">${inc ? '+' : '−'}${money(x.amount)}</div></div>`;
+    }).join('');
+    return `<div class="card"><div class="card-head"><h2>Recent activity</h2><button class="btn btn-sm" data-ov="go" data-mod="budget">All</button></div><div class="history-list">${rows}</div></div>`;
+  }
+
+  // Shared "what to add?" chooser (header + Settings).
   function quickAdd() {
     const body = `<div class="btn-col">
       <button class="btn" data-qa="power"><span class="i" data-ic="zap"></span> Log power (reading / recharge)</button>
@@ -59,7 +76,8 @@
   function init(el) {
     el.addEventListener('click', (e) => {
       if (e.target.closest('[data-ov="review"]')) { if (HT.reviewSms) HT.reviewSms(); return; }
-      const b = e.target.closest('[data-ov="go"]'); if (b) HT.go(b.dataset.mod);
+      const qa = e.target.closest('[data-ov="qa"]'); if (qa) { HT.modules[qa.dataset.mod].quickAdd(); return; }
+      const g = e.target.closest('[data-ov="go"]'); if (g) HT.go(g.dataset.mod);
     });
   }
 
