@@ -172,9 +172,9 @@
   function histRow(x) {
     const c = catById(x.categoryId);
     const sign = x.type === 'income' ? '+' : '−';
-    const src = x.source === 'power' ? '<span class="auto-badge" style="color:#ffb703;background:color-mix(in srgb,#ffb703 20%,transparent)">⚡ power</span>' : x.source === 'water' ? '<span class="auto-badge">💧 water</span>' : x.auto ? '<span class="auto-badge">auto</span>' : '';
+    const src = x.source === 'power' ? '<span class="auto-badge" style="color:#ffb703;background:color-mix(in srgb,#ffb703 20%,transparent)"><span class="i" data-ic="zap"></span> power</span>' : x.source === 'water' ? '<span class="auto-badge"><span class="i" data-ic="droplet"></span> water</span>' : x.auto ? '<span class="auto-badge">auto</span>' : '';
     // power/water links are managed from their module; everything else (incl. SMS) is deletable here
-    const del = (x.source === 'power' || x.source === 'water') ? '' : `<button class="hist-del" data-b="delTx" data-id="${x.id}">✕</button>`;
+    const del = (x.source === 'power' || x.source === 'water') ? '' : `<button class="hist-del" data-b="delTx" data-id="${x.id}"><span class="i" data-ic="x"></span></button>`;
     const edit = (x.source === 'power' || x.source === 'water') ? '' : ` data-b="editTx" data-id="${x.id}" style="cursor:pointer"`;
     return `<div class="hist-item"${edit}><div class="hist-icon" style="background:${c ? 'color-mix(in srgb,' + c.color + ' 20%, transparent)' : 'var(--bg-elev-2)'}">${c ? escapeHtml(c.icon || '•') : '•'}</div>
       <div class="hist-main"><div class="hist-title">${c ? escapeHtml(c.name) : 'Uncategorised'}${x.note ? ' · ' + escapeHtml(x.note) : ''}${src}</div><div class="hist-sub">${HT.fmtDateTime(x.t)} · ${HT.relTime(x.t)}</div></div>

@@ -142,8 +142,8 @@
     el.innerHTML = html;
   }
   function histRow(it) {
-    if (it.kind === 'reading') return `<div class="hist-item"><div class="hist-icon read">▴</div><div class="hist-main"><div class="hist-title">${num(it.m3, 1)} m³ on meter</div><div class="hist-sub">${HT.fmtDateTime(it.t)} · ${HT.relTime(it.t)}</div></div><button class="hist-del" data-w="delReading" data-id="${it.id}">✕</button></div>`;
-    return `<div class="hist-item"><div class="hist-icon recharge">💧</div><div class="hist-main"><div class="hist-title">Bill payment</div><div class="hist-sub">${HT.fmtDateTime(it.t)}${it.ref ? ' · ' + escapeHtml(it.ref) : ''}</div></div><div class="hist-right"><div class="hist-amt pos">${money(it.mt, 0)} ${cur()}</div></div><button class="hist-del" data-w="delPayment" data-id="${it.id}">✕</button></div>`;
+    if (it.kind === 'reading') return `<div class="hist-item"><div class="hist-icon read"><span class="i" data-ic="arrowUp"></span></div><div class="hist-main"><div class="hist-title">${num(it.m3, 1)} m³ on meter</div><div class="hist-sub">${HT.fmtDateTime(it.t)} · ${HT.relTime(it.t)}</div></div><button class="hist-del" data-w="delReading" data-id="${it.id}"><span class="i" data-ic="x"></span></button></div>`;
+    return `<div class="hist-item"><div class="hist-icon recharge"><span class="i" data-ic="card"></span></div><div class="hist-main"><div class="hist-title">Bill payment</div><div class="hist-sub">${HT.fmtDateTime(it.t)}${it.ref ? ' · ' + escapeHtml(it.ref) : ''}</div></div><div class="hist-right"><div class="hist-amt pos">${money(it.mt, 0)} ${cur()}</div></div><button class="hist-del" data-w="delPayment" data-id="${it.id}"><span class="i" data-ic="x"></span></button></div>`;
   }
 
   /* ---------- quick add ---------- */

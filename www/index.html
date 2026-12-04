@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <div id="app">
@@ -21,7 +21,7 @@
           <p class="brand-sub" id="brandSub">Home</p>
         </div>
       </div>
-      <button class="icon-btn" id="quickAddBtn" title="Add" aria-label="Add">＋</button>
+      <button class="icon-btn" id="quickAddBtn" title="Add" aria-label="Add"><span class="i" data-ic="plus"></span></button>
     </header>
 
     <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
@@ -35,11 +35,11 @@
     </main>
 
     <nav class="tab-bar">
-      <button class="tab active" data-nav="overview"><span>◈</span>Home</button>
-      <button class="tab" data-nav="power"><span>⚡</span>Power</button>
-      <button class="tab" data-nav="water"><span>💧</span>Water</button>
-      <button class="tab" data-nav="budget"><span>💰</span>Budget</button>
-      <button class="tab" data-nav="settings"><span>⚙</span>Settings</button>
+      <button class="tab active" data-nav="overview"><span class="i" data-ic="home"></span>Home</button>
+      <button class="tab" data-nav="power"><span class="i" data-ic="zap"></span>Power</button>
+      <button class="tab" data-nav="water"><span class="i" data-ic="droplet"></span>Water</button>
+      <button class="tab" data-nav="budget"><span class="i" data-ic="wallet"></span>Budget</button>
+      <button class="tab" data-nav="settings"><span class="i" data-ic="settings"></span>Settings</button>
     </nav>
   </div>
 
@@ -48,7 +48,7 @@
     <div class="modal-card">
       <div class="card-head">
         <h2 id="modalTitle">—</h2>
-        <button class="icon-btn" id="modalClose" aria-label="Close">✕</button>
+        <button class="icon-btn" id="modalClose" aria-label="Close"><span class="i" data-ic="x"></span></button>
       </div>
       <div id="modalBody"></div>
     </div>
@@ -56,17 +56,18 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/core.js"></script>
-  <script src="js/power.js"></script>
-  <script src="js/water.js"></script>
-  <script src="js/budget.js"></script>
-  <script src="js/overview.js"></script>
-  <script src="js/settings.js"></script>
-  <script src="js/sms.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/sync.js"></script>
-  <script src="js/notify.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/core.js?v=2"></script>
+  <script src="js/power.js?v=2"></script>
+  <script src="js/water.js?v=2"></script>
+  <script src="js/budget.js?v=2"></script>
+  <script src="js/overview.js?v=2"></script>
+  <script src="js/settings.js?v=2"></script>
+  <script src="js/sms.js?v=2"></script>
+  <script src="js/config.js?v=2"></script>
+  <script src="js/sync.js?v=2"></script>
+  <script src="js/notify.js?v=2"></script>
+  <script src="js/i18n.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>

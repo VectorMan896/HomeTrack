@@ -298,9 +298,9 @@
   }
 
   function histRow(it) {
-    if (it.kind === 'reading') return `<div class="hist-item"><div class="hist-icon read">▾</div><div class="hist-main"><div class="hist-title">${num(it.kwh, 1)} kWh on meter</div><div class="hist-sub">${HT.fmtDateTime(it.t)} · ${HT.relTime(it.t)}</div></div><button class="hist-del" data-p="delReading" data-id="${it.id}">✕</button></div>`;
+    if (it.kind === 'reading') return `<div class="hist-item"><div class="hist-icon read"><span class="i" data-ic="arrowDown"></span></div><div class="hist-main"><div class="hist-title">${num(it.kwh, 1)} kWh on meter</div><div class="hist-sub">${HT.fmtDateTime(it.t)} · ${HT.relTime(it.t)}</div></div><button class="hist-del" data-p="delReading" data-id="${it.id}"><span class="i" data-ic="x"></span></button></div>`;
     const rate = it.kwh > 0 ? it.mt / it.kwh : 0;
-    return `<div class="hist-item"><div class="hist-icon recharge">＋</div><div class="hist-main"><div class="hist-title">Recharge · +${num(it.kwh, 1)} kWh</div><div class="hist-sub">${HT.fmtDateTime(it.t)} · ${money(rate, 2)} ${cur()}/kWh${it.ref ? ' · ' + escapeHtml(it.ref) : ''}</div></div><div class="hist-right"><div class="hist-amt pos">${money(it.mt, 0)} ${cur()}</div></div><button class="hist-del" data-p="delRecharge" data-id="${it.id}">✕</button></div>`;
+    return `<div class="hist-item"><div class="hist-icon recharge"><span class="i" data-ic="plus"></span></div><div class="hist-main"><div class="hist-title">Recharge · +${num(it.kwh, 1)} kWh</div><div class="hist-sub">${HT.fmtDateTime(it.t)} · ${money(rate, 2)} ${cur()}/kWh${it.ref ? ' · ' + escapeHtml(it.ref) : ''}</div></div><div class="hist-right"><div class="hist-amt pos">${money(it.mt, 0)} ${cur()}</div></div><button class="hist-del" data-p="delRecharge" data-id="${it.id}"><span class="i" data-ic="x"></span></button></div>`;
   }
 
   /* ---------- quick add (modal) ---------- */
