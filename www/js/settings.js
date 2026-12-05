@@ -3,7 +3,7 @@
    per-module data, backup)
    ============================================================ */
 (function (HT) {
-  const MODS = [['power', '⚡', 'Power'], ['water', '💧', 'Water'], ['budget', '💰', 'Budget']];
+  const MODS = [['power', 'zap', 'Power'], ['water', 'droplet', 'Water'], ['budget', 'wallet', 'Budget']];
 
   function render(el) {
     const g = HT.state.settings;
@@ -39,7 +39,7 @@
     // Reliable alerts (Android): settings that decide whether warnings fire when the app is closed
     if (HT.notify && HT.notify.available()) {
       html += `<div class="card"><div class="card-head"><h2>Reliable alerts</h2></div><div id="alertHealth" class="row-list"><p class="hint">Checking…</p></div>
-        <div class="btn-col" style="margin-top:10px"><button class="btn" data-set="ahTest">🔔 Send a test notification</button><button class="btn" data-set="ahFix" data-w="app">Open app settings (Autostart)</button></div>
+        <div class="btn-col" style="margin-top:10px"><button class="btn" data-set="ahTest"><span class="i" data-ic="bell"></span> Send a test notification</button><button class="btn" data-set="ahFix" data-w="app">Open app settings (Autostart)</button></div>
         <p class="hint" style="margin-top:8px">Warnings are scheduled on the phone and fire even when HomeTrack is closed. After a restart, some phones (Xiaomi, Samsung, Oppo, Huawei…) only restore them if <b>Autostart</b> is allowed and battery optimisation is off for HomeTrack. Opening the app also re-arms everything.</p></div>`;
     }
 
@@ -49,7 +49,7 @@
       const last = sms.lastScan ? new Date(sms.lastScan).toLocaleString() : 'never';
       const senders = sms.senders || [];
       const chips = senders.length
-        ? senders.map(x => `<span class="chip">${HT.escapeHtml(x)}<button data-set="delSender" data-v="${HT.escapeHtml(x)}" aria-label="remove">✕</button></span>`).join('')
+        ? senders.map(x => `<span class="chip">${HT.escapeHtml(x)}<button data-set="delSender" data-v="${HT.escapeHtml(x)}" aria-label="remove"><span class="i" data-ic="x"></span></button></span>`).join('')
         : '<span class="hint">None approved yet — nothing is imported until you add a sender.</span>';
       const pend = (HT.sms.pending && HT.sms.pending()) || [];
       const reviewBar = pend.length
@@ -62,10 +62,10 @@
         <div class="chips">${chips}</div>
         <div class="row" style="gap:8px;margin-top:10px"><label class="field" style="flex:1"><input id="newSender" placeholder="Add a sender, e.g. M-Pesa"></label><button class="btn btn-sm" data-set="addSender" style="align-self:flex-end;height:46px">Add</button></div>
         <div class="btn-col" style="margin-top:10px">
-          <button class="btn" data-set="detectSenders">🔎 Detect senders from my inbox</button>
-          <button class="btn" data-set="smsScan">🔍 Scan for new transactions</button>
-          <button class="btn btn-danger" data-set="clearSms">🗑 Remove SMS-imported entries</button>
-          <button class="btn btn-danger" data-set="forgetSms">↺ Forget SMS history (re-review all)</button>
+          <button class="btn" data-set="detectSenders"><span class="i" data-ic="search"></span> Detect senders from my inbox</button>
+          <button class="btn" data-set="smsScan"><span class="i" data-ic="search"></span> Scan for new transactions</button>
+          <button class="btn btn-danger" data-set="clearSms"><span class="i" data-ic="trash"></span> Remove SMS-imported entries</button>
+          <button class="btn btn-danger" data-set="forgetSms"><span class="i" data-ic="refresh"></span> Forget SMS history (re-review all)</button>
         </div>
         <p class="hint" style="margin-top:8px">Last scan: ${last}. Nothing enters your budget until you approve it.</p></div>`;
     } else {
@@ -75,7 +75,7 @@
     // Per-module data
     html += `<div class="card"><div class="card-head"><h2>Per-module data</h2></div>${MODS.map(([m, ic, name]) => `
         <div style="padding:10px 0;border-bottom:1px solid var(--line)">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:18px">${ic}</span><b>${name}</b></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="i" data-ic="${ic}" style="font-size:18px"></span><b>${name}</b></div>
           <div style="display:flex;gap:8px">
             <button class="btn btn-sm" data-set="modExport" data-m="${m}">Export</button>
             <label class="btn btn-sm" for="imp-${m}" style="margin:0">Import</label><input id="imp-${m}" type="file" accept="application/json" hidden data-set="modImport" data-m="${m}">
@@ -85,8 +85,8 @@
 
     // Full backup
     html += `<div class="card"><div class="card-head"><h2>Full backup</h2></div><div class="btn-col">
-        <button class="btn" data-set="export">⬇ Export everything (JSON)</button>
-        <label class="btn" for="htImport">⬆ Import everything (JSON)</label><input type="file" id="htImport" accept="application/json" hidden>
+        <button class="btn" data-set="export"><span class="i" data-ic="arrowDown"></span> Export everything (JSON)</button>
+        <label class="btn" for="htImport"><span class="i" data-ic="arrowUp"></span> Import everything (JSON)</label><input type="file" id="htImport" accept="application/json" hidden>
         <button class="btn btn-danger" data-set="reset">Reset ALL data</button>
       </div><p class="hint" style="margin-top:8px">Data is stored on this device${HT.sync && HT.sync.enabled() ? ' and synced to your account' : ''}. Export regularly to keep a backup.</p></div>`;
 
@@ -99,9 +99,9 @@
   async function fillHealth(el) {
     const box = el.querySelector('#alertHealth'); if (!box || !HT.notify.health) return;
     const h = await HT.notify.health();
-    const row = (ok, name, sub, fixKey) => `<div class="li" style="cursor:default"><div class="li-main"><div class="li-name">${ok ? '✅' : '⚠️'} ${name}</div><div class="li-sub">${sub}</div></div><div class="li-right">${ok ? '<span class="badge">Allowed</span>' : `<button class="btn btn-sm btn-primary" data-set="ahFix" data-w="${fixKey}">Fix</button>`}</div></div>`;
+    const row = (ok, name, sub, fixKey) => `<div class="li" style="cursor:default"><div class="li-main"><div class="li-name">${ok ? '<span class="i" data-ic="check" style="color:var(--good);vertical-align:-3px"></span>' : '<span class="i" data-ic="x" style="color:var(--warn);vertical-align:-3px"></span>'} ${name}</div><div class="li-sub">${sub}</div></div><div class="li-right">${ok ? '<span class="badge">Allowed</span>' : `<button class="btn btn-sm btn-primary" data-set="ahFix" data-w="${fixKey}">Fix</button>`}</div></div>`;
     box.innerHTML = [
-      h.alertsOn ? row(true, 'Alerts switched on', 'Power-low and leak warnings', '') : `<div class="li" style="cursor:default"><div class="li-main"><div class="li-name">⚠️ Alerts are off</div><div class="li-sub">Turn on “Enable notifications for alerts” in App settings above.</div></div></div>`,
+      h.alertsOn ? row(true, 'Alerts switched on', 'Power-low and leak warnings', '') : `<div class="li" style="cursor:default"><div class="li-main"><div class="li-name"><span class="i" data-ic="x" style="color:var(--warn);vertical-align:-3px"></span> Alerts are off</div><div class="li-sub">Turn on “Enable notifications for alerts” in App settings above.</div></div></div>`,
       row(h.notifOk, 'Notifications', h.notifOk ? 'HomeTrack may show notifications' : 'Blocked — nothing can be shown', 'notif'),
       h.native ? row(h.batteryOk, 'Battery optimisation', h.batteryOk ? 'Not restricted' : 'Restricted — alerts can be delayed or dropped', 'battery') : '',
       h.native ? row(h.exactOk, 'Exact alarms', h.exactOk ? 'Alerts fire on time' : 'Off — alerts may arrive late', 'exact') : ''
@@ -116,7 +116,7 @@
     if (user) {
       return `<div class="card"><div class="card-head"><h2>Account &amp; sync</h2><span class="badge">synced</span></div>
         <p class="hint" style="margin-bottom:10px">Signed in as <strong style="color:var(--text)">${HT.escapeHtml(user.email || user.name || 'you')}</strong>. Your data syncs automatically.</p>
-        <div class="btn-col"><button class="btn" data-set="syncNow">⟳ Sync now</button><button class="btn btn-danger" data-set="signOut">Sign out</button></div></div>`;
+        <div class="btn-col"><button class="btn" data-set="syncNow"><span class="i" data-ic="refresh"></span> Sync now</button><button class="btn btn-danger" data-set="signOut">Sign out</button></div></div>`;
     }
     return `<div class="card"><div class="card-head"><h2>Account &amp; sync</h2></div>
       <p class="hint" style="margin-bottom:10px">Sign in to back up your data to the cloud and use it on any device.</p>

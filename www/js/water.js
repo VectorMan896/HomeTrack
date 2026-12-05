@@ -111,9 +111,10 @@
           <div class="hero-big">${money(s.projBill, 0)} <small>${cur()}</small></div>
           <div class="hero-sub">${num(s.usage, 1)} m³ used · ~<strong>${num(s.projUsage, 1)} m³</strong> projected · ${Math.ceil(s.daysLeft)} days left</div>
           <div class="hero-empty">So far: ${money(s.billSoFar, 0)} ${cur()} · ${num(s.rate, 2)} m³/day avg</div>
-          <span class="ring ${lvl}">${ringTxt}</span></div>`;
+          <span class="ring ${lvl}">${ringTxt}</span>
+          <div class="hero-actions"><button class="pill primary" data-w="qa" data-mode="reading"><span class="i" data-ic="arrowUp"></span> Reading</button><button class="pill" data-w="qa" data-mode="payment"><span class="i" data-ic="card"></span> Payment</button></div></div>`;
       } else {
-        html += `<div class="hero"><div class="hero-label">Used this cycle</div><div class="hero-big">${num(s.usage, 1)} <small>m³</small></div><div class="hero-sub">~<strong>${num(s.projUsage, 1)} m³</strong> projected · ${num(s.rate, 2)} m³/day</div><div class="hero-empty">Set your tariff (MT per m³) in Water settings to project the bill.</div></div>`;
+        html += `<div class="hero"><div class="hero-label">Used this cycle</div><div class="hero-big">${num(s.usage, 1)} <small>m³</small></div><div class="hero-sub">~<strong>${num(s.projUsage, 1)} m³</strong> projected · ${num(s.rate, 2)} m³/day</div><div class="hero-empty">Set your tariff (MT per m³) in Water settings to project the bill.</div><div class="hero-actions"><button class="pill primary" data-w="qa" data-mode="reading"><span class="i" data-ic="arrowUp"></span> Reading</button><button class="pill" data-w="qa" data-mode="payment"><span class="i" data-ic="card"></span> Payment</button></div></div>`;
       }
       const cards = [
         ['Used (cycle)', `${num(s.usage, 1)} <small>m³</small>`], ['Projected', `${num(s.projUsage, 1)} <small>m³</small>`],
@@ -147,7 +148,7 @@
   }
 
   /* ---------- quick add ---------- */
-  function quickAdd() {
+  function quickAdd(mode) {
     const now = HT.toLocalInput(new Date());
     const body = `
       <div class="segmented" id="wqToggle"><button type="button" class="seg active" data-q="reading">Meter reading</button><button type="button" class="seg" data-q="payment">Bill payment</button></div>
@@ -168,6 +169,7 @@
         $('#wqReading', root).classList.toggle('hidden', b.dataset.q !== 'reading');
         $('#wqPayment', root).classList.toggle('hidden', b.dataset.q !== 'payment');
       }));
+      if (mode === 'payment') { const seg = root.querySelector('#wqToggle .seg[data-q="payment"]'); if (seg) seg.click(); }
       $('#wqReading', root).addEventListener('submit', (e) => {
         e.preventDefault(); const f = e.target; const m3 = parseFloat(f.m3.value);
         if (isNaN(m3) || !f.time.value) return;
@@ -194,6 +196,7 @@
       const act = b.dataset.w, id = b.dataset.id;
       if (act === 'delReading') { if (confirm('Delete this reading?')) { W().readings = W().readings.filter(x => x.id !== id); HT.save(); HT.refresh(); } }
       else if (act === 'delPayment') { if (confirm('Delete this payment?')) { W().payments = W().payments.filter(x => x.id !== id); HT.unlinkExpense('water', id); HT.save(); HT.refresh(); } }
+      else if (act === 'qa') quickAdd(b.dataset.mode);
     });
     el.addEventListener('change', (e) => {
       const form = e.target.closest('form[data-w="settings"]'); if (!form) return;

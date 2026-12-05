@@ -194,7 +194,8 @@
         <div class="hero-big">${daysTxt} <small>days</small></div>
         <div class="hero-sub">≈ <strong>${num(s.estimated, 1)} kWh</strong> left · ${num(s.rate, 1)} kWh/day (${s.basis})</div>
         <div class="hero-empty">${empty}</div>
-        <span class="ring ${lvl}">${ringTxt}</span></div>`;
+        <span class="ring ${lvl}">${ringTxt}</span>
+        <div class="hero-actions"><button class="pill primary" data-p="qa" data-mode="reading"><span class="i" data-ic="arrowDown"></span> Reading</button><button class="pill" data-p="qa" data-mode="recharge"><span class="i" data-ic="plus"></span> Recharge</button></div></div>`;
 
       // stats
       const valueLeft = s.estimated * s.ratePerKwh, costDay = s.rate * s.ratePerKwh;
@@ -305,7 +306,7 @@
 
   /* ---------- quick add (modal) ---------- */
   let qType = 'reading';
-  function quickAdd() {
+  function quickAdd(mode) {
     const now = HT.toLocalInput(new Date());
     const body = `
       <div class="segmented" id="pqToggle"><button type="button" class="seg active" data-q="reading">Meter reading</button><button type="button" class="seg" data-q="recharge">Recharge</button></div>
@@ -330,6 +331,7 @@
         $('#pqReading', root).classList.toggle('hidden', qType !== 'reading');
         $('#pqRecharge', root).classList.toggle('hidden', qType !== 'recharge');
       }));
+      if (mode === 'recharge') { const seg = root.querySelector('#pqToggle .seg[data-q="recharge"]'); if (seg) seg.click(); }
       const rc = $('#pqRecharge', root);
       const upd = () => { const mt = parseFloat(rc.mt.value), k = parseFloat(rc.kwh.value); $('#pqRate', root).textContent = (mt > 0 && k > 0) ? `Rate: ${money(mt / k, 2)} ${cur()}/kWh · meter jumps +${num(k, 1)} kWh` : ''; };
       rc.mt.addEventListener('input', upd); rc.kwh.addEventListener('input', upd);
@@ -363,6 +365,7 @@
       else if (act === 'delRecharge') { if (confirm('Delete this recharge?')) { P().recharges = P().recharges.filter(x => x.id !== id); HT.unlinkExpense('power', id); HT.save(); HT.refresh(); } }
       else if (act === 'addAppliance') applianceModal(null);
       else if (act === 'editAppliance') applianceModal(id);
+      else if (act === 'qa') quickAdd(b.dataset.mode);
     });
     el.addEventListener('change', (e) => {
       const form = e.target.closest('form[data-p="settings"]'); if (!form) return;

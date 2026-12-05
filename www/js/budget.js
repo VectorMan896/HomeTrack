@@ -105,11 +105,12 @@
         <div class="hero-progress"><i style="width:${Math.min(100, pct * 100)}%;background:${barColor(pct)}"></i></div>
         <div class="hero-sub">of <strong>${money(p.budget, 0)} ${cur()}</strong> · ${Math.ceil(p.daysLeft)} days left</div>
         <div class="hero-empty">${paceLine}</div>${overall}
-        <span class="ring ${lvl}">${over ? 'Over budget' : near ? 'Near limit' : 'On track'}</span></div>`;
+        <span class="ring ${lvl}">${over ? 'Over budget' : near ? 'Near limit' : 'On track'}</span>
+        <div class="hero-actions"><button class="pill primary" data-b="qa" data-mode="expense"><span class="i" data-ic="plus"></span> Expense</button><button class="pill" data-b="qa" data-mode="income"><span class="i" data-ic="refresh"></span> Income</button></div></div>`;
     } else {
       const r = runway();
       const sub = r.rate > 0 && r.bal > 0 ? `Lasts ≈ <strong>${num(r.days, 1)} days</strong> · empty ${r.emptyAt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'Log spending to estimate runway';
-      html += `<div class="hero"><div class="hero-label">Balance</div><div class="hero-big">${money(r.bal, 0)} <small>${cur()}</small></div><div class="hero-sub">${sub}</div><div class="hero-empty">Give categories a budget below to track a monthly target.</div></div>`;
+      html += `<div class="hero"><div class="hero-label">Balance</div><div class="hero-big">${money(r.bal, 0)} <small>${cur()}</small></div><div class="hero-sub">${sub}</div><div class="hero-empty">Give categories a budget below to track a monthly target.</div><div class="hero-actions"><button class="pill primary" data-b="qa" data-mode="expense"><span class="i" data-ic="plus"></span> Expense</button><button class="pill" data-b="qa" data-mode="income"><span class="i" data-ic="refresh"></span> Income</button></div></div>`;
     }
 
     if (hasData) {
@@ -190,7 +191,8 @@
 
   /* ---------- quick add: transaction ---------- */
   function quickAdd(editId) {
-    const tx = typeof editId === 'string' ? B().transactions.find(x => x.id === editId) : null;
+    const mode = (editId === 'income' || editId === 'expense') ? editId : null;
+    const tx = (!mode && typeof editId === 'string') ? B().transactions.find(x => x.id === editId) : null;
     const now = tx ? String(tx.t).slice(0, 16) : HT.toLocalInput(new Date());
     const opts = (type) => B().categories.filter(c => c.type === type).map(c => `<option value="${c.id}">${escapeHtml(c.icon || '')} ${escapeHtml(c.name)}</option>`).join('');
     const body = `
@@ -219,6 +221,7 @@
         if (tx.categoryId && catById(tx.categoryId)) f.categoryId.value = tx.categoryId;
         $('#txDel', root).addEventListener('click', () => { if (confirm('Delete this transaction?')) { B().transactions = B().transactions.filter(x => x.id !== tx.id); HT.save(); HT.closeModal(); HT.refresh(); } });
       }
+      else if (mode) setType(mode);
       f.addEventListener('submit', (e) => {
         e.preventDefault();
         const amount = parseFloat(f.amount.value);
@@ -268,6 +271,7 @@
       else if (act === 'editTx') quickAdd(id);
       else if (act === 'addCat') catModal(null);
       else if (act === 'editCat') catModal(id);
+      else if (act === 'qa') quickAdd(b.dataset.mode);
     });
     el.addEventListener('change', (e) => {
       const form = e.target.closest('form[data-b="settings"]'); if (!form) return;
